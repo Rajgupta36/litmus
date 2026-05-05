@@ -1,15 +1,35 @@
 {
   "name": "ducky",
   "version": "1.0.0",
-  "description": "AI Usage Tracker CLI",
-  "type": "module",
+  "description": "AI Usage Tracker CLI — passively monitors AI coding tool usage during a dev session",
+  "main": "dist/index.js",
   "bin": {
-    "ducky": "src/index.js"
+    "ducky": "./dist/index.js"
   },
   "scripts": {
-    "start": "node src/index.js"
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "dev": "tsx src/index.ts",
+    "clean": "rm -rf dist",
+    "prebuild": "npm run clean",
+    "prepare": "npm run build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "commander": "^13.1.0"
+    "better-sqlite3": "^11.10.0",
+    "chokidar": "^4.0.3",
+    "commander": "^13.1.0",
+    "uuid": "^11.1.0"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^22.15.3",
+    "@types/uuid": "^10.0.0",
+    "@vitest/coverage-v8": "^3.2.4",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
   }
 }

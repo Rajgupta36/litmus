@@ -1,0 +1,42 @@
+services:
+
+  # ── Run the full test suite ─────────────────────────────────────────────────
+  test:
+    build:
+      context: .
+      target: test
+    # Mount a tmpfs for /tmp so integration tests can create temp project dirs
+    tmpfs:
+      - /tmp
+    environment:
+      # Prevent shell tracker from accessing the host's history file
+      - HOME=/tmp/ducky-home
+      # Ensure CLAUDE_CONFIG_DIR doesn't bleed in from host
+      - CLAUDE_CONFIG_DIR=/tmp/ducky-home/.claude
+      - COPILOT_HOME=/tmp/ducky-home/.copilot
+    # Tests write to /tmp — no host volume needed
+    command: ["npm", "test"]
+
+  # ── Run unit tests only (fast, no daemon spawning) ─────────────────────────
+  test-unit:
+    build:
+      context: .
+      target: test
+    tmpfs:
+      - /tmp
+    command: ["npx", "vitest", "run", "tests/unit"]
+
+  # ── Interactive ducky shell (runtime stage) ─────────────────────────────────
+  ducky:
+    build:
+      context: .
+      target: runtime
+    volumes:
+      # Mount a host project directory to track
+      # Usage: docker compose run --rm ducky start --dir /project
+      - type: bind
+        source: ${DUCKY_PROJECT:-./}
+        target: /project
+    working_dir: /project
+    entrypoint: ["ducky"]
+    command: ["--help"]
